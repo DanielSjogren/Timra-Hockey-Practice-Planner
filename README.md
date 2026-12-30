@@ -2,6 +2,10 @@
 
 One shared HTML/CSS/JavaScript frontend for **web** and **Tauri 2**. No PWA, server API, or database.
 
+## Screenshot
+
+![Timrå IK Hockey Practice Planner](screenshots/MainWindow.png)
+
 ## Web
 
 - The publishable website is the entire `src/` folder. Keep `index.html`, `styles.css`, `js/`, `assets/`, and `favicon.png` together.
