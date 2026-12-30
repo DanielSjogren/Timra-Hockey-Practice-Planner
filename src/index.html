@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Timrå IK Hockey Practice Planner</title>
+  <link rel="icon" href="favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div>
+        <div class="brand-name">DRILL MAKER</div>
+        <div class="brand-sub" id="fileLabel">Untitled drill</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" data-cmd="new" title="New (Ctrl+N)">New</button>
+      <button type="button" data-cmd="open" title="Open (Ctrl+O)">Open</button>
+      <button type="button" data-cmd="save" title="Save (Ctrl+S)">Save</button>
+      <button type="button" data-cmd="saveAs" title="Save as (Ctrl+Shift+S)">Save as</button>
+      <button type="button" data-cmd="export" class="accent" title="Export PNG (Ctrl+E)">Export PNG</button>
+      <span class="sep"></span>
+      <button type="button" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+      <button type="button" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo">&#8631;</button>
+      <span class="sep"></span>
+      <button type="button" data-cmd="grid" id="gridBtn" title="Show grid (G)" aria-pressed="false">Grid</button>
+      <button type="button" data-cmd="handles" id="handlesBtn" title="Show resize/rotate handles (H)" aria-pressed="false">Handles</button>
+      <button type="button" data-cmd="about" title="About">About</button>
+    </div>
+    <div class="seg view-seg" id="viewSeg" role="group" aria-label="Rink view"></div>
+    <div class="seg" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="sv">SV</button></div>
+  </header>
+
+  <main class="layout">
+    <aside class="tools" id="tools" aria-label="Tools"></aside>
+
+    <section class="center">
+      <div class="canvas-wrap" id="canvasWrap">
+        <svg id="rink" xmlns="http://www.w3.org/2000/svg" viewBox="-30.6 -15.6 61.2 31.2" preserveAspectRatio="xMidYMid meet">
+          <g id="rinkLayer"></g>
+          <g id="gridLayer" pointer-events="none" display="none"></g>
+          <g id="objLayer"></g>
+          <g id="draftLayer" pointer-events="none"></g>
+          <g id="overlayLayer"></g>
+        </svg>
+      </div>
+      <div class="drill-info">
+        <input id="drillTitle" type="text" placeholder="Drill title" maxlength="120" />
+        <div class="desc-box">
+          <div class="desc-toolbar" role="toolbar" aria-label="Text formatting">
+            <button type="button" data-rt="bold" title="Bold (Ctrl+B)" aria-label="Bold (Ctrl+B)"><b>B</b></button>
+            <button type="button" data-rt="italic" title="Italic (Ctrl+I)" aria-label="Italic (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-rt="underline" title="Underline (Ctrl+U)" aria-label="Underline (Ctrl+U)"><u>U</u></button>
+            <span class="rt-sep"></span>
+            <button type="button" data-rt="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><svg viewBox="0 0 20 20"><circle cx="4" cy="5" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="4" cy="15" r="1.6"/><rect x="8" y="4" width="10" height="2" rx="1"/><rect x="8" y="9" width="10" height="2" rx="1"/><rect x="8" y="14" width="10" height="2" rx="1"/></svg></button>
+            <button type="button" data-rt="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 20 20"><text x="1" y="7" font-size="6" font-weight="700">1</text><text x="1" y="12.5" font-size="6" font-weight="700">2</text><text x="1" y="18" font-size="6" font-weight="700">3</text><rect x="8" y="4" width="10" height="2" rx="1"/><rect x="8" y="9" width="10" height="2" rx="1"/><rect x="8" y="14" width="10" height="2" rx="1"/></svg></button>
+            <span class="rt-sep"></span>
+            <button type="button" data-rt="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 20 20"><text x="2" y="14" font-size="12" font-weight="700">T</text><path d="M11 9 L18 16 M18 9 L11 16" stroke-width="1.8" stroke="currentColor"/></svg></button>
+          </div>
+          <div id="drillDesc" class="desc-edit" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Drill description" data-placeholder="Drill description, key points, coaching cues..."></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="Properties"></aside>
+  </main>
+
+  <footer class="statusbar">
+    <span id="statusTool">Select</span>
+    <span id="statusPos"></span>
+    <span class="grow"></span>
+    <span id="statusHint">V select · Esc cancel · Del delete · Ctrl+D duplicate · Shift snaps angles</span>
+  </footer>
+
+  <div class="flyout" id="flyout" hidden></div>
+
+  <div class="modal-back" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button type="button" id="modalCancel">Cancel</button>
+        <button type="button" id="modalOk" class="accent">OK</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-back" id="about" hidden>
+    <div class="modal about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <img src="assets/timra-logo.png" alt="" class="about-logo" />
+      <h3 id="aboutTitle">Timrå IK Hockey Practice Planner</h3>
+      <div class="about-ver">Drill maker · <span>Version</span> <span id="aboutVersion"></span></div>
+      <p>A custom branded ice drill maker for Timrå IK – draw, save and share hockey drills on a rink in the club's own colors.</p>
+      <p class="about-copy">© <span id="aboutYear"></span> Daniel Sjögren. <span>All rights reserved.</span><br><span>Created by</span> Daniel Sjögren.</p>
+      <div class="modal-actions"><button type="button" id="aboutClose" class="accent">Close</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="fileInput" accept=".drill,.json" hidden />
+  <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden />
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
